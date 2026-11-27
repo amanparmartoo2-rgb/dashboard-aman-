@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Performance Dashboard – Aman (2501060225)</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202e;--mute:#5d6b7e;--line:#dfe4ec;--navy:#3d4db7;--teal:#12a67a;--amber:#f2784b;--rose:#d6456b;--sky:#a5b4f0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--card:#16212f;--ink:#e8edf4;--mute:#9aa8bb;--line:#26364a;--navy:#8c9bff;--teal:#3dd6a2;--amber:#ff9468;--rose:#ff7a9c;--sky:#4a5596}}
+:root[data-theme="dark"]{--bg:#0e1621;--card:#16212f;--ink:#e8edf4;--mute:#9aa8bb;--line:#26364a;--navy:#8c9bff;--teal:#3dd6a2;--amber:#ff9468;--rose:#ff7a9c;--sky:#4a5596}
+html{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:22px clamp(16px,4vw,40px) 6px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+h1{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+select,button{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{padding:12px clamp(16px,4vw,40px) 40px;max-width:1280px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:14px 16px}
+.kpi:nth-child(2){border-left-color:var(--teal)}.kpi:nth-child(3){border-left-color:var(--amber)}.kpi:nth-child(4){border-left-color:var(--rose)}.kpi:nth-child(5){border-left-color:var(--sky)}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--mute)}
+.insight{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h2{margin:0 0 2px;font-size:15px}
+.card p{margin:0 0 8px;font-size:12.5px;color:var(--mute)}
+.box{position:relative;height:260px}
+.wide{grid-column:1/-1}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{cursor:pointer;color:var(--mute);font-weight:600;user-select:none}
+th:hover{color:var(--ink)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:color-mix(in srgb,var(--teal) 15%,transparent);color:var(--teal)}
+.tag.n{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Student Performance Dashboard</h1>
+    <div class="sub">Students Performance in Exams (Kaggle) · sample of 15 records · Aman · Roll No. 2501060225 · BCA (AI and DS)</div>
+  </div>
+  <div class="filters">
+    <label>Gender<select id="fG"><option>All</option><option>Female</option><option>Male</option></select></label>
+    <label>Lunch<select id="fL"><option>All</option><option>standard</option><option>free</option></select></label>
+    <label>Test prep<select id="fT"><option>All</option><option>completed</option><option>none</option></select></label>
+    <button id="reset">Reset filters</button>
+    <button id="theme" aria-label="Change colour theme">Theme: Auto</button>
+  </div>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <div class="insight" id="insight"></div>
+  <section class="grid">
+    <div class="card"><h2>Average score by test preparation</h2><p>Taller bar means a higher average.</p><div class="box"><canvas id="c1"></canvas></div></div>
+    <div class="card"><h2>Share of students by lunch type</h2><p>Percentage of the selected students.</p><div class="box"><canvas id="c2"></canvas></div></div>
+    <div class="card wide"><h2>Average score of each student</h2><p>Peaks are high scorers, dips are low scorers.</p><div class="box"><canvas id="c3"></canvas></div></div>
+    <div class="card"><h2>Distribution of average score</h2><p>Number of students in each score range.</p><div class="box"><canvas id="c4"></canvas></div></div>
+    <div class="card"><h2>Math vs reading score</h2><p>Each dot is one student. Hover for details.</p><div class="box"><canvas id="c5"></canvas></div></div>
+    <div class="card wide"><h2>Score spread by subject</h2><p>Light bar is min to max, dark bar is the middle 50%, marker is the median.</p><div class="box"><canvas id="c6"></canvas></div></div>
+    <div class="card wide"><h2>Student records</h2><p>Click a column heading to sort.</p><div class="tw"><table id="tbl"></table></div></div>
+  </section>
+</main>
+<footer>Python · Pandas · Matplotlib practical, rebuilt as an interactive dashboard</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const G=["F","M"],L="sfsssfsfssfssfs",T="nccnncnncncnccn";
+const M=[72,69,47,76,71,40,88,64,78,92,38,58,87,52,90],R=[74,90,54,78,83,43,95,60,91,89,48,62,93,57,96],W=[74,88,47,75,78,39,92,58,90,88,44,60,89,55,94];
+const D=M.map((m,i)=>({id:"STU-"+String(i+1).padStart(3,"0"),g:i%2?"Male":"Female",l:L[i]=="s"?"standard":"free",t:T[i]=="c"?"completed":"none",m,r:R[i],w:W[i],a:Math.round((m+R[i]+W[i])/3*10)/10}));
+const $=id=>document.getElementById(id);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const q=(a,p)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),k=(s.length-1)*p,f=Math.floor(k);return s[f]+(s[Math.min(f+1,s.length-1)]-s[f])*(k-f)};
+const corr=(x,y)=>{if(x.length<3)return NaN;const mx=avg(x),my=avg(y);let n=0,a=0,b=0;x.forEach((v,i)=>{n+=(v-mx)*(y[i]-my);a+=(v-mx)**2;b+=(y[i]-my)**2});return n/Math.sqrt(a*b)};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let charts={},sortK="id",sortD=1;
+function col(){return{navy:css("--navy"),teal:css("--teal"),amber:css("--amber"),rose:css("--rose"),sky:css("--sky"),ink:css("--ink"),mute:css("--mute"),line:css("--line")}}
+function mk(id,cfg,c){
+  if(charts[id])charts[id].destroy();
+  Chart.defaults.color=c.mute;Object.assign(Chart.defaults.plugins.tooltip,{backgroundColor:"rgba(16,24,40,.94)",titleColor:"#fff",bodyColor:"#e5e9f0",padding:10,cornerRadius:8,boxPadding:4});Chart.defaults.plugins.legend.labels.usePointStyle=true;Chart.defaults.plugins.legend.labels.boxWidth=8;Chart.defaults.font.family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+  cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:{duration:350}},cfg.options||{});
+  charts[id]=new Chart($(id),cfg);
+}
+function render(){
+  const c=col(),g=$("fG").value,l=$("fL").value,t=$("fT").value;
+  const d=D.filter(s=>(g=="All"||s.g==g)&&(l=="All"||s.l==l)&&(t=="All"||s.t==t));
+  const A=d.map(s=>s.a),top=[...d].sort((x,y)=>y.a-x.a)[0];
+  const pass=d.filter(s=>s.a>=60).length;
+  const k=[[d.length,"Students selected"],[A.length?avg(A).toFixed(1):"–","Average score"],[A.length?q(A,.5).toFixed(1):"–","Median score"],[top?top.a.toFixed(1):"–",top?"Top score ("+top.id+")":"Top score"],[d.length?Math.round(pass/d.length*100)+"%":"–","Average of 60 or more"]];
+  $("kpis").innerHTML=k.map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+  const cp=D.filter(s=>s.t=="completed"),np=D.filter(s=>s.t=="none");
+  $("insight").innerHTML=`<b>Key finding:</b> students who completed test preparation average <b>${avg(cp.map(s=>s.a)).toFixed(1)}</b> against <b>${avg(np.map(s=>s.a)).toFixed(1)}</b> for those who did not, a gap of ${(avg(cp.map(s=>s.a))-avg(np.map(s=>s.a))).toFixed(1)} points across the full sample. Only 15 records, so treat this as a pattern, not proof.`;
+  const grid={color:c.line},tick={color:c.mute};
+  const sc=(extra)=>Object.assign({grid,ticks:tick,border:{display:false,dash:[3,4]}},extra||{});
+  // 1 bar
+  const bp=["completed","none"].map(p=>d.filter(s=>s.t==p));
+  mk("c1",{type:"bar",data:{labels:["Completed","None"],datasets:[{data:bp.map(a=>+avg(a.map(s=>s.a)).toFixed(1)),backgroundColor:[c.teal,c.amber],borderRadius:6,maxBarThickness:90}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{afterLabel:x=>bp[x.dataIndex].length+" students"}}},scales:{y:sc({min:0,max:100,title:{display:true,text:"Average score"}}),x:sc({grid:{display:false}})}}},c);
+  // 2 doughnut
+  const ls=["standard","free"].map(x=>d.filter(s=>s.l==x).length),tot=ls[0]+ls[1];
+  mk("c2",{type:"doughnut",data:{labels:["Standard","Free"],datasets:[{data:ls,backgroundColor:[c.navy,c.sky],borderColor:css("--card"),borderWidth:3,hoverOffset:6}]},
+    options:{cutout:"62%",plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:x=>` ${x.label}: ${x.raw} (${tot?(x.raw/tot*100).toFixed(1):0}%)`}}}}},c);
+  // 3 line
+  mk("c3",{type:"line",data:{labels:d.map(s=>s.id),datasets:[{label:"Average score",data:A,borderColor:c.navy,borderWidth:2.5,backgroundColor:ctx=>{const a=ctx.chart.chartArea;if(!a)return c.navy+"22";const g=ctx.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,c.navy+"55");g.addColorStop(1,c.navy+"00");return g},fill:true,tension:.35,pointRadius:5,pointBackgroundColor:d.map(s=>s.t=="completed"?c.teal:c.amber),pointBorderColor:css("--card"),pointBorderWidth:2}]},
+    options:{plugins:{legend:{display:false},subtitle:{display:true,text:"Green points: prep completed · Orange points: no prep",color:c.mute},tooltip:{callbacks:{afterLabel:x=>"Test prep: "+d[x.dataIndex].t}}},scales:{y:sc({min:30,max:100,title:{display:true,text:"Average score"}}),x:sc({grid:{display:false},ticks:{color:c.mute,maxRotation:60}})}}},c);
+  // 4 histogram
+  const lo=40.7,hi=93.3,w=(hi-lo)/5,bins=[0,0,0,0,0];
+  A.forEach(v=>bins[Math.min(4,Math.floor((v-lo)/w))]++);
+  mk("c4",{type:"bar",data:{labels:bins.map((_,i)=>(lo+i*w).toFixed(1)+"–"+(lo+(i+1)*w).toFixed(1)),datasets:[{data:bins,backgroundColor:[c.navy+"40",c.navy+"66",c.navy+"8c",c.navy+"bf",c.navy],borderRadius:4,categoryPercentage:1,barPercentage:.94}]},
+    options:{plugins:{legend:{display:false}},scales:{y:sc({beginAtZero:true,ticks:{color:c.mute,precision:0},title:{display:true,text:"Number of students"}}),x:sc({grid:{display:false},title:{display:true,text:"Average score"}})}}},c);
+  // 5 scatter
+  const r=corr(d.map(s=>s.m),d.map(s=>s.r));
+  mk("c5",{type:"scatter",data:{datasets:[{data:d.map(s=>({x:s.m,y:s.r,id:s.id})),backgroundColor:d.map(s=>(s.t=="completed"?c.teal:c.amber)+"d9"),borderColor:css("--card"),borderWidth:1.5,pointRadius:7,pointHoverRadius:8}]},
+    options:{plugins:{legend:{display:false},subtitle:{display:true,text:isNaN(r)?"Select 3 or more students for a correlation":"Correlation r = "+r.toFixed(2)+" · teal: prep completed, amber: none",color:c.mute},tooltip:{callbacks:{label:x=>`${x.raw.id}: math ${x.raw.x}, reading ${x.raw.y}`}}},
+      scales:{x:sc({min:30,max:100,title:{display:true,text:"Math score"}}),y:sc({min:30,max:100,title:{display:true,text:"Reading score"}})}}},c);
+  // 6 box
+  const sub=[["Math",d.map(s=>s.m)],["Reading",d.map(s=>s.r)],["Writing",d.map(s=>s.w)]];
+  const st=sub.map(([n,a])=>({mn:Math.min(...a),q1:q(a,.25),md:q(a,.5),q3:q(a,.75),mx:Math.max(...a)}));
+  mk("c6",{data:{labels:sub.map(s=>s[0]),datasets:[
+    {type:"bar",label:"Min to max",data:st.map(s=>d.length?[s.mn,s.mx]:null),backgroundColor:c.sky+"88",borderSkipped:false,borderRadius:4,barPercentage:.35,order:3},
+    {type:"bar",label:"Middle 50%",data:st.map(s=>d.length?[s.q1,s.q3]:null),backgroundColor:c.navy,borderSkipped:false,borderRadius:4,barPercentage:.6,order:2},
+    {type:"line",label:"Median",data:st.map(s=>d.length?s.md:null),showLine:false,pointStyle:"line",pointRadius:34,borderWidth:3,borderColor:c.amber,order:1}]},
+    options:{indexAxis:"x",plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:x=>{const s=st[x.dataIndex];return x.dataset.label=="Median"?" Median "+s.md:x.dataset.label=="Min to max"?` Min ${s.mn}, max ${s.mx}`:` Q1 ${s.q1}, Q3 ${s.q3}`}}}},scales:{y:sc({min:30,max:100,title:{display:true,text:"Score"}}),x:sc({grid:{display:false}})}}},c);
+  table(d);
+}
+function table(d){
+  const h=[["id","Student"],["g","Gender"],["l","Lunch"],["t","Test prep"],["m","Math"],["r","Reading"],["w","Writing"],["a","Average"]];
+  d=[...d].sort((x,y)=>(x[sortK]>y[sortK]?1:x[sortK]<y[sortK]?-1:0)*sortD);
+  $("tbl").innerHTML="<thead><tr>"+h.map(x=>`<th data-k="${x[0]}">${x[1]}${sortK==x[0]?(sortD>0?" ▲":" ▼"):""}</th>`).join("")+"</tr></thead><tbody>"+
+    (d.length?d.map(s=>`<tr><td>${s.id}</td><td>${s.g}</td><td>${s.l}</td><td><span class="tag ${s.t=="none"?"n":""}">${s.t}</span></td><td>${s.m}</td><td>${s.r}</td><td>${s.w}</td><td><b>${s.a.toFixed(1)}</b></td></tr>`).join(""):'<tr><td colspan="8">No students match these filters. Reset filters to see all 15.</td></tr>')+"</tbody>";
+  document.querySelectorAll("th").forEach(e=>e.onclick=()=>{const k=e.dataset.k;sortD=sortK==k?-sortD:1;sortK=k;render()});
+}
+["fG","fL","fT"].forEach(i=>$(i).onchange=render);
+$("reset").onclick=()=>{["fG","fL","fT"].forEach(i=>$(i).value="All");render()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
+const modes=["auto","light","dark"],names={auto:"Theme: Auto",light:"Theme: Light",dark:"Theme: Dark"};
+let mode="auto";
+try{mode=localStorage.getItem("theme")||"auto"}catch(e){}
+function setMode(m,r){mode=m;const el=document.documentElement;if(m=="auto")el.removeAttribute("data-theme");else el.setAttribute("data-theme",m);$("theme").textContent=names[m];try{localStorage.setItem("theme",m)}catch(e){}if(r)render()}
+$("theme").onclick=()=>setMode(modes[(modes.indexOf(mode)+1)%3],true);
+setMode(modes.includes(mode)?mode:"auto",false);
+render();
+</script>
+</body>
+</html>
